@@ -2,13 +2,9 @@ import streamlit as st
 
 st.set_page_config(page_title="Cognos Lab", page_icon="🧪", layout="centered")
 
-import streamlit as st
-
 # -------------------------------
 # CONFIGURACIÓN GENERAL
 # -------------------------------
-st.set_page_config(page_title="Cognos Lab", layout="centered")
-
 # Control de navegación simple
 if "page" not in st.session_state:
     st.session_state.page = "home"
@@ -22,13 +18,14 @@ def go_to(page):
 # ============================================================
 if st.session_state.page == "home":
 
-    st.title("Cognos Lab")
-    st.subheader("Selecciona una opción para continuar:")
+    st.markdown("<h1 style='text-align: center;'>Cognos Lab</h1>", unsafe_allow_html=True)
+    st.markdown("<h2 style='text-align: center;'>Selecciona una opción para continuar</h2>", unsafe_allow_html=True)
+    #st.subheader("Selecciona una opción para continuar:")
 
     col1, col2, col3 = st.columns(3)
 
     with col1:
-        if st.button("Soy un nuevo usuario"):
+        if st.button("Soy un nuevo usuario", ):
             go_to("nuevo_usuario")
 
     with col2:
@@ -64,7 +61,7 @@ if st.session_state.page == "nuevo_usuario":
 
     # ------------------- PASO 1 -------------------
     if st.session_state.step == 1:
-        st.header("1️⃣ Selecciona tu rol")
+        st.header("1️ Selecciona tu rol")
 
         tipo_usuario = st.selectbox(
             "¿Cuál es tu rol principal?",
@@ -86,10 +83,11 @@ if st.session_state.page == "nuevo_usuario":
 
         st.write("Responde estas preguntas para identificar tu estilo de aprendizaje:")
 
-        # Preguntas
-        p1 = st.radio(
+        # Preguntas con listas desplegables
+        p1 = st.selectbox(
             "1. Cuando necesitas entender un procedimiento nuevo, ¿qué prefieres?",
             [
+                "",
                 "Ver un ejemplo en video o imagen",
                 "Escuchar una explicación",
                 "Intentar hacerlo directamente",
@@ -98,9 +96,10 @@ if st.session_state.page == "nuevo_usuario":
             key="p1"
         )
 
-        p2 = st.radio(
-            "2. En capacitaciones, ¿qué te ayuda más a aprender?",
+        p2 = st.selectbox(
+            "2. En capacitaciones, ¿ qué te ayuda más a aprender?",
             [
+                "",
                 "Diapositivas, ejemplos visuales",
                 "Escuchar historias o explicaciones",
                 "Realizar actividades prácticas",
@@ -109,9 +108,10 @@ if st.session_state.page == "nuevo_usuario":
             key="p2"
         )
 
-        p3 = st.radio(
+        p3 = st.selectbox(
             "3. Cuando tienes dudas, ¿qué haces primero?",
             [
+                "",
                 "Busco una imagen, diagrama o video",
                 "Pido que me lo expliquen",
                 "Lo pruebo por mi cuenta",
@@ -120,33 +120,39 @@ if st.session_state.page == "nuevo_usuario":
             key="p3"
         )
 
-        # Cálculo de estilo
-        estilo_scores = {
-            "Visual": 0,
-            "Auditivo": 0,
-            "Kinestésico": 0,
-            "Lectura/Escritura": 0
-        }
+        # Evitar que avance si falta una respuesta
+        if p1 == "" or p2 == "" or p3 == "":
+            st.warning("Debes responder las 3 preguntas antes de continuar.")
+            st.button("Siguiente ➜", disabled=True)
 
-        def sumar_puntaje(respuesta):
-            r = respuesta.lower()
-            if "imagen" in r or "video" in r or "visual" in r:
-                estilo_scores["Visual"] += 1
-            elif "explicación" in r or "escuchar" in r:
-                estilo_scores["Auditivo"] += 1
-            elif "hacer" in r or "práctic" in r or "intentar" in r:
-                estilo_scores["Kinestésico"] += 1
-            elif "leer" in r or "escrito" in r or "manual" in r:
-                estilo_scores["Lectura/Escritura"] += 1
+        else:
+            # Cálculo de estilo
+            estilo_scores = {
+                "Visual": 0,
+                "Auditivo": 0,
+                "Kinestésico": 0,
+                "Lectura/Escritura": 0
+            }
 
-        sumar_puntaje(p1)
-        sumar_puntaje(p2)
-        sumar_puntaje(p3)
+            def sumar_puntaje(respuesta):
+                r = respuesta.lower()
+                if "imagen" in r or "video" in r or "visual" in r:
+                    estilo_scores["Visual"] += 1
+                elif "explicación" in r or "escuchar" in r:
+                    estilo_scores["Auditivo"] += 1
+                elif "hacer" in r or "práctic" in r or "intentar" in r:
+                    estilo_scores["Kinestésico"] += 1
+                elif "leer" in r or "escrito" in r or "manual" in r:
+                    estilo_scores["Lectura/Escritura"] += 1
 
-        if st.button("Siguiente ➜"):
-            estilo_final = max(estilo_scores, key=estilo_scores.get)
-            st.session_state.estilo = estilo_final
-            next_step()
+            sumar_puntaje(p1)
+            sumar_puntaje(p2)
+            sumar_puntaje(p3)
+
+            if st.button("Siguiente ➜"):
+                estilo_final = max(estilo_scores, key=estilo_scores.get)
+                st.session_state.estilo = estilo_final
+                next_step()
 
         if st.button("⬅ Volver"):
             prev_step()
@@ -170,7 +176,7 @@ if st.session_state.page == "nuevo_usuario":
 
         st.session_state.intereses = intereses
 
-        if st.button("Mostrar resultados 🎯"):
+        if st.button("Mostrar resultados"):
             next_step()
 
         if st.button("⬅ Volver"):
@@ -180,7 +186,7 @@ if st.session_state.page == "nuevo_usuario":
     elif st.session_state.step == 4:
         st.header("🎯 Resultado de tu perfilamiento")
 
-        st.subheader("👤 Tipo de usuario")
+        st.subheader("Tipo de usuario")
         st.write(st.session_state.tipo_usuario)
 
         st.subheader("🧠 Estilo de aprendizaje ideal")
@@ -292,7 +298,7 @@ if st.session_state.page == "nuevo_usuario":
 
 if st.session_state.page == "ia":
 
-    st.title("🧼 Chat Formativo – Ejemplo de Flujo Específico")
+    st.title("Chat Formativo – Ejemplo de Flujo Específico")
     st.write("Tema: *Lavado de manos clínico (OMS)*")
 
     # -----------------------------------------
@@ -476,16 +482,6 @@ if st.session_state.page == "ia":
     # ---- FIN ----
     elif st.session_state.step == 99:
         st.chat_message("assistant").write("Gracias por usar este chat formativo. ¡Hasta pronto! 👋")
-
-    # -------------------------------
-    # BOTONES
-    # -------------------------------
-    if st.button("🔄 Reiniciar"):
-        reset_all()
-
-    if st.button("⬅ Volver al inicio"):
-        go_to("home")
-
 
 # ================================================
 #  PÁGINA: MÓDULOS INTERACTIVOS / SIMULACIÓN
