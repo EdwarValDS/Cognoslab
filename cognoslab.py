@@ -3,29 +3,76 @@ import streamlit as st
 st.set_page_config(page_title="Cognos Lab", page_icon="🧪", layout="centered")
 
 # -------------------------------
-# CONFIGURACIÓN GENERAL
+# ESTILOS PERSONALIZADOS
 # -------------------------------
-# Control de navegación simple
+st.markdown("""
+<style>
+/* Títulos */
+h1, h2 {
+    text-align: center;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+/* Contenedor de botones */
+.button-container {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    margin-top: 40px;
+}
+
+/* Botones personalizados */
+div.stButton > button {
+    background-color: #4BB3FD; /* azul claro */
+    color: white;
+    border-radius: 12px;
+    border: none;
+    padding: 14px 26px;
+    font-size: 18px;
+    font-weight: 600;
+    transition: 0.2s ease-in-out;
+}
+
+div.stButton > button:hover {
+    background-color: #1D9DF7;
+    transform: scale(1.05);
+}
+</style>
+""", unsafe_allow_html=True)
+
+# -------------------------------
+# NAVEGACIÓN
+# -------------------------------
 if "page" not in st.session_state:
     st.session_state.page = "home"
 
 def go_to(page):
     st.session_state.page = page
 
-
 # ============================================================
-# =======================  PÁGINA PRINCIPAL  ==================
+# =======================  HOME  =============================
 # ============================================================
 if st.session_state.page == "home":
 
-    st.markdown("<h1 style='text-align: center;'>Cognos Lab</h1>", unsafe_allow_html=True)
-    st.markdown("<h2 style='text-align: center;'>Selecciona una opción para continuar</h2>", unsafe_allow_html=True)
-    #st.subheader("Selecciona una opción para continuar:")
+    colA, colB, colC = st.columns([1, 2, 1])  # columnas centradas
+
+    with colB:
+        st.image("./Logocognoslab.png", width=300)
+
+
+    st.markdown("<h1 style='text-align: center; margin-top: 18px;'>Cognos Lab</h1>", unsafe_allow_html=True)
+
+    # colC vacío para centrar mejor el conjunto
+
+    st.markdown("<h2 style='text-align:center;'>Selecciona una opción para continuar</h2>", unsafe_allow_html=True)
+
+    # Contenedor para centrar los botones
+    st.markdown("<div class='button-container'>", unsafe_allow_html=True)
 
     col1, col2, col3 = st.columns(3)
 
     with col1:
-        if st.button("Soy un nuevo usuario", ):
+        if st.button("Soy un nuevo usuario"):
             go_to("nuevo_usuario")
 
     with col2:
@@ -36,12 +83,15 @@ if st.session_state.page == "home":
         if st.button("Módulos interactivos"):
             go_to("simulacion")
 
+    st.markdown("</div>", unsafe_allow_html=True)
+
+
 # ============================================================
 # =======================  NUEVO USUARIO  =====================
 # ============================================================
 if st.session_state.page == "nuevo_usuario":
 
-    st.set_page_config(page_title="Perfilamiento Salud", page_icon="🧠", layout="centered")
+    
 
     st.title("Perfilamiento Inteligente")
 
@@ -364,10 +414,15 @@ if st.session_state.page == "ia":
             add_message("assistant",
                 "Perfecto. Los *5 momentos de la OMS* para higiene de manos son:\n\n"
                 "1️⃣ Antes de tocar al paciente\n"
+
                 "2️⃣ Antes de realizar una tarea aséptica\n"
+
                 "3️⃣ Después del riesgo de exposición a fluidos\n"
+
                 "4️⃣ Después de tocar al paciente\n"
+
                 "5️⃣ Después del contacto con el entorno del paciente\n\n"
+
                 "¿Quieres ver un *ejemplo práctico*?"
             )
             st.session_state.last_step_rendered = 2
